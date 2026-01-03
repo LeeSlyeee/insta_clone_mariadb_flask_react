@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstaClone ERD</title>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true });
+    </script>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        h1 { color: #333; }
+        .mermaid { width: 100%; max-width: 1200px; }
+    </style>
+</head>
+<body>
+    <h1>InstaClone Database ERD</h1>
+    <div class="mermaid">
+        erDiagram
+            Member {
+                int userKey PK "고유 식별 키"
+                string userID "사용자 핸들 (Unique)"
+                string email "이메일 (Unique)"
+                string userPW "해시된 비밀번호"
+                string name "사용자 이름"
+                text bio "프로필 소개"
+                string website "웹사이트"
+                string profileImg "프로필 이미지 URL"
+            }
+
+            Post {
+                int postKey PK "게시물 고유 키"
+                int userKey FK "작성자 키"
+                text caption "게시글 내용"
+                string location "위치 정보"
+                datetime createdAt "생성 시간"
+            }
+
+            Media {
+                int mediaKey PK "미디어 고유 키"
+                int postKey FK "게시물 키"
+                string url "파일 경로/URL"
+                string type "image/video"
+                int order "표시 순서"
+            }
+
+            Comment {
+                int commentKey PK "댓글 고유 키"
+                int postKey FK "게시물 키"
+                int userKey FK "작성자 키"
+                text content "내용"
+                int parentKey FK "부모 댓글 키 (Self)"
+                int depth "깊이"
+                datetime createdAt "생성 시간"
+            }
+
+            Likes {
+                int postKey PK,FK "게시물 키"
+                int userKey PK,FK "사용자 키"
+                datetime createdAt "생성 시간"
+            }
+
+            Bookmark {
+                int userKey PK,FK "사용자 키"
+                int postKey PK,FK "게시물 키"
+                datetime createdAt "생성 시간"
+            }
+
+            Follow {
+                int followerKey PK,FK "팔로워 키"
+                int followingKey PK,FK "팔로잉 키"
+                datetime createdAt "생성 시간"
+            }
+
+            Notification {
+                int notiKey PK "알림 고유 키"
+                int receiverKey FK "수신자 키"
+                int senderKey FK "발신자 키"
+                string type "알림 유형"
+                int targetId "관련 객체 ID"
+                boolean isRead "읽음 여부"
+                datetime createdAt "생성 시간"
+            }
+
+            Member ||--o{ Post : "writes"
+            Member ||--o{ Comment : "writes"
+            Member ||--o{ Likes : "likes"
+            Member ||--o{ Bookmark : "bookmarks"
+            Member ||--o{ Follow : "follows/followed by"
+            Member ||--o{ Notification : "sends/receives"
+            
+            Post ||--o{ Media : "contains"
+            Post ||--o{ Comment : "has"
+            Post ||--o{ Likes : "has"
+            Post ||--o{ Bookmark : "bookmarked by"
+            
+            Comment ||--o{ Comment : "replies to"
+    </div>
+</body>
+</html>
